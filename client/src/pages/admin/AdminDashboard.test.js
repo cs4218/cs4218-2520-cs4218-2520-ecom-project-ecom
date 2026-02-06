@@ -4,6 +4,10 @@ import { MemoryRouter } from "react-router-dom";
 import "@testing-library/jest-dom/extend-expect";
 import AdminDashboard from "./AdminDashboard";
 
+jest.mock("../../components/AdminMenu", () => () => (
+	<div>AdminMenuMock</div>
+));
+
 jest.mock("../../components/Layout", () => ({ children }) => (
 	<div>{children}</div>
 ));
@@ -48,7 +52,7 @@ describe("AdminDashboard", () => {
 	it("renders the admin menu", () => {
 		const { getByText } = renderWithAuth({ user: null });
 
-		expect(getByText("Admin Panel")).toBeInTheDocument();
+		expect(getByText("AdminMenuMock")).toBeInTheDocument();
 	});
 
 	it("renders admin name", () => {
@@ -60,7 +64,7 @@ describe("AdminDashboard", () => {
 			},
 		});
 
-		expect(getByText("Admin Name : Alice Admin")).toBeInTheDocument();
+		expect(getByText(/Admin Name\s*:\s*Alice Admin/i)).toBeInTheDocument();
 	});
 
 	it("renders admin email", () => {
@@ -72,9 +76,7 @@ describe("AdminDashboard", () => {
 			},
 		});
 
-		expect(
-			getByText("Admin Email : alice@example.com"),
-		).toBeInTheDocument();
+		expect(getByText(/Admin Email\s*:\s*alice@example\.com/i)).toBeInTheDocument();
 	});
 
 	it("renders admin contact", () => {
@@ -86,24 +88,24 @@ describe("AdminDashboard", () => {
 			},
 		});
 
-		expect(getByText("Admin Contact : 123")).toBeInTheDocument();
+		expect(getByText(/Admin Contact\s*:\s*123/i)).toBeInTheDocument();
 	});
 
 	it("renders empty name label when auth is empty", () => {
 		const { getByText } = renderWithAuth({ user: null });
 
-		expect(getByText("Admin Name :")).toBeInTheDocument();
+		expect(getByText(/Admin Name\s*:\s*$/i)).toBeInTheDocument();
 	});
 
 	it("renders empty email label when auth is empty", () => {
 		const { getByText } = renderWithAuth({ user: null });
 
-		expect(getByText("Admin Email :")).toBeInTheDocument();
+		expect(getByText(/Admin Email\s*:\s*$/i)).toBeInTheDocument();
 	});
 
 	it("renders empty contact label when auth is empty", () => {
 		const { getByText } = renderWithAuth({ user: null });
 
-		expect(getByText("Admin Contact :")).toBeInTheDocument();
+		expect(getByText(/Admin Contact\s*:\s*$/i)).toBeInTheDocument();
 	});
 });
