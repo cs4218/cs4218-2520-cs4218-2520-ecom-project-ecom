@@ -1,67 +1,78 @@
 // Liu, Yiwei, A0332922J
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import "@testing-library/jest-dom"; 
+import "@testing-library/jest-dom";
 import CategoryForm from "./CategoryForm"; 
 
-describe("CategoryForm Component", () => {
-  const mockHandleSubmit = jest.fn((e) => e.preventDefault()); 
-  const mockSetValue = jest.fn();
-
-  beforeEach(() => {
-    mockHandleSubmit.mockClear();
-    mockSetValue.mockClear();
-  });
+describe("CategoryForm Coverage Test", () => {
+  
   // Liu, Yiwei, A0332922J
-  test("should render the input and button correctly", () => {
-    const initialValue = "Test Category";
-    
+  test("should render input with provided value", () => {
+    const mockSetValue = jest.fn();
+    const mockSubmit = jest.fn();
+
     render(
-      <CategoryForm 
-        handleSubmit={mockHandleSubmit} 
-        value={initialValue} 
-        setValue={mockSetValue} 
+      <CategoryForm
+        value="Initial Value"
+        setValue={mockSetValue}
+        handleSubmit={mockSubmit}
       />
     );
 
-    const inputElement = screen.getByPlaceholderText("Enter new category");
-    expect(inputElement).toBeInTheDocument();
-    expect(inputElement.value).toBe(initialValue);
-
-    const buttonElement = screen.getByRole("button", { name: /submit/i });
-    expect(buttonElement).toBeInTheDocument();
+    
+    const input = screen.getByPlaceholderText("Enter new category");
+    expect(input).toBeInTheDocument();
+    expect(input).toHaveValue("Initial Value");
+    
+    
+    expect(screen.getByRole("button", { name: /submit/i })).toBeInTheDocument();
   });
+
+  
   // Liu, Yiwei, A0332922J
   test("should call setValue when input changes", () => {
+    const mockSetValue = jest.fn();
+    const mockSubmit = jest.fn();
+
     render(
-      <CategoryForm 
-        handleSubmit={mockHandleSubmit} 
-        value="" 
-        setValue={mockSetValue} 
+      <CategoryForm
+        value=""
+        setValue={mockSetValue}
+        handleSubmit={mockSubmit}
       />
     );
 
-    const inputElement = screen.getByPlaceholderText("Enter new category");
+    const input = screen.getByPlaceholderText("Enter new category");
+    
+    
+    fireEvent.change(input, { target: { value: "New Data" } });
 
-    fireEvent.change(inputElement, { target: { value: "New Data" } });
-
+    
     expect(mockSetValue).toHaveBeenCalledTimes(1);
     expect(mockSetValue).toHaveBeenCalledWith("New Data");
   });
+
+  
   // Liu, Yiwei, A0332922J
   test("should call handleSubmit when form is submitted", () => {
+    const mockSetValue = jest.fn();
+    
+    const mockSubmit = jest.fn((e) => e.preventDefault());
+
     render(
-      <CategoryForm 
-        handleSubmit={mockHandleSubmit} 
-        value="Data to submit" 
-        setValue={mockSetValue} 
+      <CategoryForm
+        value="Test"
+        setValue={mockSetValue}
+        handleSubmit={mockSubmit}
       />
     );
 
-    const buttonElement = screen.getByRole("button", { name: /submit/i });
+    const button = screen.getByRole("button", { name: /submit/i });
+    
+    
+    fireEvent.click(button);
 
-    fireEvent.click(buttonElement);
-
-    expect(mockHandleSubmit).toHaveBeenCalledTimes(1);
+    
+    expect(mockSubmit).toHaveBeenCalledTimes(1);
   });
 });
