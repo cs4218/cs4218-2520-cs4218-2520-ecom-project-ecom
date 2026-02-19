@@ -5,7 +5,7 @@ import "@testing-library/jest-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
-import CreateProduct from "./CreateProduct"; 
+import CreateProduct from "./CreateProduct";
 
 jest.mock("axios");
 jest.mock("react-hot-toast");
@@ -72,7 +72,7 @@ describe("CreateProduct Component Test", () => {
   test("should handle error when fetching categories fails", async () => {
     const error = new Error("Network Error");
     axios.get.mockRejectedValue(error);
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => { });
 
     await act(async () => {
       render(<CreateProduct />);
@@ -82,7 +82,7 @@ describe("CreateProduct Component Test", () => {
       "Something wwent wrong in getting catgeory"
     );
     expect(consoleSpy).toHaveBeenCalledWith(error);
-    
+
     consoleSpy.mockRestore();
   });
   // Liu, Yiwei, A0332922J
@@ -92,8 +92,8 @@ describe("CreateProduct Component Test", () => {
       category: [{ _id: "1", name: "Electronics" }],
     };
     axios.get.mockResolvedValue({ data: mockCategories });
-    
-    axios.post.mockReturnValue({ data: { success: false } }); 
+
+    axios.post.mockReturnValue({ data: { success: false } });
 
     await act(async () => {
       render(<CreateProduct />);
@@ -102,9 +102,9 @@ describe("CreateProduct Component Test", () => {
     fireEvent.change(screen.getByTestId("Select a category"), {
       target: { value: "1" },
     });
-    
+
     const file = new File(["(⌐□_□)"], "chucknorris.png", { type: "image/png" });
-    const fileInput = screen.getByLabelText(/Upload Photo/i); 
+    const fileInput = screen.getByLabelText(/Upload Photo/i);
     const inputElement = document.querySelector('input[type="file"]');
     fireEvent.change(inputElement, { target: { files: [file] } });
 
@@ -134,14 +134,14 @@ describe("CreateProduct Component Test", () => {
     );
     expect(toast.success).toHaveBeenCalledWith("Product Created Successfully");
     expect(mockNavigate).toHaveBeenCalledWith("/dashboard/admin/products");
-    
+
     expect(screen.getByAltText("product_photo")).toBeInTheDocument();
   });
   // Liu, Yiwei, A0332922J
   test("should handle creation failure response (If Branch Logic)", async () => {
     axios.get.mockResolvedValue({ data: { category: [] } });
-    axios.post.mockReturnValue({ 
-      data: { success: true, message: "Database Error" } 
+    axios.post.mockReturnValue({
+      data: { success: true, message: "Database Error" }
     });
 
     await act(async () => {
@@ -155,7 +155,7 @@ describe("CreateProduct Component Test", () => {
   // Liu, Yiwei, A0332922J
   test("should catch runtime errors during creation", async () => {
     axios.get.mockResolvedValue({ data: { category: [] } });
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => { });
 
     axios.post.mockImplementation(() => {
       throw new Error("Synchronous Error");
