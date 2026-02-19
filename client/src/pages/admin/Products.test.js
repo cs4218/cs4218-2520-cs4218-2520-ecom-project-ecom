@@ -24,7 +24,7 @@ describe("Products Component", () => {
   afterEach(() => {
     console.log.mockRestore();
   });
-
+  // Liu, Yiwei, A0332922J
   test("Given a successful API response, When the component mounts, Then it fetches and displays the products list", async () => {
     const mockProducts = [
       { _id: "1", name: "Product A", description: "Description A", slug: "product-a" },
@@ -56,7 +56,7 @@ describe("Products Component", () => {
     expect(images[0]).toHaveAttribute("src", "/api/v1/product/product-photo/1");
     expect(images[1]).toHaveAttribute("src", "/api/v1/product/product-photo/2");
   });
-
+  // Liu, Yiwei, A0332922J
   test("Given a failed API response, When the component mounts, Then it logs the error and shows a toast notification", async () => {
     const mockError = new Error("Network Error");
     axios.get.mockRejectedValueOnce(mockError);
