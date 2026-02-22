@@ -67,6 +67,7 @@ function mockRes() {
 }
 
 describe("productController.js - CRUD Operations (Create, Update, Delete)", () => {
+  // Shivangi Kamat, A0319665R
   beforeEach(() => {
     jest.clearAllMocks();
     jest.spyOn(console, "log").mockImplementation(() => {});
