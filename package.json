@@ -8,10 +8,18 @@
     "server": "nodemon server.js",
     "client": "npm start --prefix ./client",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
-    "sonarqube": "sonarqube-scanner",
-    "test": "npm run test:backend && npm run test:frontend",
-    "test:frontend": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.frontend.config.js",
-    "test:backend": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.backend.config.js"
+    "sonarqube": "sonar-scanner",
+    "test:coverage": "jest --config jest.config.js --coverage --coverageReporters=lcov --coverageReporters=text-summary",
+    "sonar:scan": "sonar-scanner -Dsonar.token=$SONAR_TOKEN",
+    "sonar:report": "npm run test:coverage && npm run sonar:scan",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:ui",
+    "test:frontend": "jest --config jest.frontend.config.js --watchAll=false",
+    "test:backend": "jest --config jest.backend.config.js",
+    "test:ui": "playwright test",
+    "test:ui:ci": "playwright test --reporter=line --max-failures=10",
+    "test:ui:headed": "playwright test --headed",
+    "test:ui:debug": "playwright test --debug",
+    "test:ui:report": "playwright show-report"
   },
   "keywords": [],
   "author": "RP",
@@ -45,5 +53,6 @@
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",
     "sonarqube-scanner": "^3.3.0"
-  }
+  },
+  "type": "module"
 }
