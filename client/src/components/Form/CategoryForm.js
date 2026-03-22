@@ -9,7 +9,7 @@ const CategoryForm = ({ handleSubmit, value, setValue }) => {
             type="text"
             className="form-control"
             placeholder="Enter new category"
-            value={value}
+                        value={value || ""}
             onChange={(e) => setValue(e.target.value)}
           />
         </div>
