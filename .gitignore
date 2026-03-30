@@ -3,3 +3,14 @@ node_modules
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# ignore coverage reports
+/coverage/
+coverage/
+.github/
+.env*
+
+# Playwright
+/playwright/.auth/
+# SonarQube
+.scannerwork/
