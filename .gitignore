@@ -3,3 +3,8 @@ node_modules
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+.antigravity/
+/coverage/
+coverage/
+playwright-report
+.nvmrc

@@ -4,6 +4,10 @@
 
 Virtual Vault is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) e-commerce website, offering seamless connectivity and user-friendly features. The platform provides a robust framework for online shopping. The website is designed to adapt to evolving business needs and can be efficiently extended.
 
+## MS1 CI Status
+
+**MS1 CI Log:** [https://github.com/cs4218/cs4218-2520-ecom-project-cs4218-2520-team11/actions/runs/22292370589/job/64481995214]
+
 ## 2. Website Features
 
 - **User Authentication**: Secure user authentication system implemented to manage user accounts and sessions.
@@ -23,7 +27,6 @@ Virtual Vault is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) e-co
 ### 1. Installing Node.js
 
 1. **Download and Install Node.js**:
-
    - Visit [nodejs.org](https://nodejs.org) to download and install Node.js.
 
 2. **Verify Installation**:
@@ -33,41 +36,23 @@ Virtual Vault is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) e-co
      npm -v
      ```
 
-### 2. MongoDB Setup
+### 2. MongoDB Setup (Local Docker)
 
-1. **Download and Install MongoDB Compass**:
+We use Docker to run MongoDB locally. This ensures all developers have an identical database environment.
 
-   - Visit [MongoDB Compass](https://www.mongodb.com/products/tools/compass) and download and install MongoDB Compass for your operating system.
+1. **Install Docker Desktop**:
+   - Download and install [Docker Desktop](https://www.docker.com/products/docker-desktop/) for your operating system.
 
-2. **Create a New Cluster**:
-
-   - Sign up or log in to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register).
-   - After logging in, create a project and within that project deploy a free cluster.
-
-3. **Configure Database Access**:
-
-   - Create a new user for your database (if not alredy done so) in MongoDB Atlas.
-   - Navigate to "Database Access" under "Security" and create a new user with the appropriate permissions.
-
-4. **Whitelist IP Address**:
-
-   - Go to "Network Access" under "Security" and whitelist your IP address to allow access from your machine.
-   - For example, you could whitelist 0.0.0.0 to allow access from anywhere for ease of use.
-
-5. **Connect to the Database**:
-
-   - In your cluster's page on MongoDB Atlas, click on "Connect" and choose "Compass".
-   - Copy the connection string.
-
-6. **Establish Connection with MongoDB Compass**:
-   - Open MongoDB Compass on your local machine, paste the connection string (replace the necessary placeholders), and establish a connection to your cluster.
+2. **Verify Docker is Running**:
+   ```bash
+   docker --version
+   ```
 
 ### 3. Application Setup
 
 To download and use the MERN (MongoDB, Express.js, React.js, Node.js) app from GitHub, follow these general steps:
 
 1. **Clone the Repository**
-
    - Go to the GitHub repository of the MERN app.
    - Click on the "Code" button and copy the URL of the repository.
    - Open your terminal or command prompt.
@@ -78,31 +63,48 @@ To download and use the MERN (MongoDB, Express.js, React.js, Node.js) app from G
    - Navigate into the cloned directory.
 
 2. **Install Frontend and Backend Dependencies**
-
    - Run the following command in your project's root directory:
 
-     ```
+     ```bash
      npm install && cd client && npm install && cd ..
      ```
 
-3. **Add database connection string to `.env`**
+3. **Start MongoDB and Seed Database**
 
-   - Add the connection string copied from MongoDB Atlas to the `.env` file inside the project directory (replace the necessary placeholders):
-     ```env
-     MONGO_URL = <connection string>
-     ```
+   ```bash
+   npm run db:start    # Start MongoDB container
+   npm run db:seed     # Import sample data
+   ```
 
-4. **Adding sample data to database**
+   if anything goes wrong and you need to reset the database (revert back to seed data)
 
-   - Download “Sample DB Schema” from Canvas and extract it.
-   - In MongoDB Compass, create a database named `test` under your cluster.
-   - Add four collections to this database: `categories`, `orders`, `products`, and `users`.
-   - Under each collection, click "ADD DATA" and import the respective JSON from the extracted "Sample DB Schema".
+   ```bash
+   npm run db:reset
+   ```
 
-5. **Running the Application**
-   - Open your web browser.
-   - Use `npm run dev` to run the app from root directory, which starts the development server.
-   - Navigate to `http://localhost:3000` to access the application.
+4. **Run the Application**
+
+   ```bash
+   npm run dev
+   ```
+
+   Navigate to `http://localhost:3000` to access the application.
+
+### Database Management Commands
+
+| Command             | Description                                          |
+| ------------------- | ---------------------------------------------------- |
+| `npm run db:start`  | Start MongoDB container                              |
+| `npm run db:stop`   | Stop MongoDB container                               |
+| `npm run db:seed`   | Import/refresh seed data                             |
+| `npm run db:reset`  | Reset database (stop, delete data, restart, re-seed) |
+| `npm run db:logs`   | View MongoDB logs                                    |
+| `npm run db:status` | Check container status                               |
+
+### Connecting with MongoDB Compass (Optional)
+
+If you want to browse the database visually, on MongoDB Compass navigate to:
+`mongodb://root:password@localhost:27017/?authSource=admin`
 
 ## 5. Unit Testing with Jest
 
@@ -127,7 +129,6 @@ To begin unit testing with Jest in your project, follow these steps:
 3. **Run Tests**  
    Execute your tests using Jest to ensure that your components meet the expected behaviour.  
    You can run the tests by using the following command in the root of the directory:
-
    - **Frontend tests**
 
      ```bash
@@ -144,3 +145,31 @@ To begin unit testing with Jest in your project, follow these steps:
      ```bash
      npm run test
      ```
+
+## Contributions
+
+Julius Bryan Reynon Gambe, A0252251R
+Features: Admin Actions (`client/src/pages/admin/CreateCategory.test.js`, `client/src/components/Form/CategoryForm.test.js`, `controllers/categoryController.test.js`, `controllers/categoryController.integration.test.js`, `controllers/authController.test.js`, `tests/create-product.spec.js`, `tests/create-category.spec.js`), Admin View Products (`client/src/pages/admin/Products.test.js`, `client/src/pages/admin/CreateProduct.test.js`, `client/src/pages/admin/UpdateProduct.test.js`, `client/src/components/Form/SearchInput.test.js`, `controllers/productController.test.js`, `controllers/productController.integration.test.js`), Admin View Users (`client/src/pages/admin/Users.test.js`), Admin View Orders (`client/src/pages/admin/AdminOrders.test.js`, `controllers/order.integration.test.js`, `tests/orders.spec.js`, `Orders.test.js`)
+
+Huang Yi Chee, A0259617R
+Features and tests: Protected Routes (`context/auth.js`, `helpers/authHelper.js`, `middlewares/authMiddleware.js`), Registration & Login (`pages/Auth/Register.js`, `pages/Auth/Login.js`, `controllers/authController.js`), Profile (`pages/user/Profile.js`)
+
+Zyon Aaronel Wee Zhun Wei, A0277598B
+Features and tests: Category (`hooks/useCategory.js`, `pages/Categories.js`, `controllers/categoryController.js`, `models/categoryModel.js`), Payment (`controllers/productController.js` for `braintreeTokenController` and `brainTreePaymentController`), Admin Dashboard (`components/AdminMenu.js`, `pages/admin/AdminDashboard.js`), General (`components/Footer.js`, `components/Header.js`, `components/Layout.js`, `components/Spinner.js`, `pages/About.js`, `pages/Pagenotfound.js`, `config/db.js`)
+
+Antony Swami Alfred Ben, A0253016R
+Features: General, Order, Search
+
+Gabriel Seethor, A0257008H
+Features and tests: Product, Contact, Home, Cart, Policy
+(`productController.test.js`, `CartPage.test.js`, `CategoryProduct.test.js`, `FilterHomePage.test.js`, `HomePageCart.test.js`, `HomePageCart.test.js`)
+(`CartCheckoutIntegration.test.js`
+`HomePageCartIntegration.test.js`
+`HomePageIntegration.test.js`  
+`HomePageNavigationIntegration.test.js`
+`MergeGuestCartIntegration.test.js `
+`ProductDetailsCartIntegration.test.js`
+`ProductDetailsIntegration.test.js`
+`cart-productdetails.spec.ts`
+`Note: Might need to run db.seed if test cases dont work`
+)

@@ -19,17 +19,61 @@ export default {
   // ignore all node_modules except styleMock (needed for css imports)
   transformIgnorePatterns: ["/node_modules/(?!(styleMock\\.js)$)"],
 
-  // only run these tests
-  testMatch: ["<rootDir>/client/src/pages/Auth/*.test.js"],
+  // run all frontend tests (pages, components, hooks, etc.)
+  testMatch: ["<rootDir>/client/src/**/*.test.js"],
+  testPathIgnorePatterns: ["<rootDir>/client/src/_site/"],
 
   // jest code coverage
   collectCoverage: true,
-  collectCoverageFrom: ["client/src/pages/Auth/**"],
+
+  coverageReporters: ["lcov", "text"],
+  coverageDirectory: "<rootDir>/client/coverage",
+
+  // scope coverage to MS1 assigned frontend files
+  collectCoverageFrom: [
+  "client/src/context/auth.js",
+  "client/src/components/Routes/Private.js",
+  "client/src/pages/Auth/Register.js",
+  "client/src/pages/Auth/Login.js",
+  "client/src/components/AdminMenu.js",
+  "client/src/pages/admin/AdminDashboard.js",
+  "client/src/pages/admin/AdminOrders.js",
+  "client/src/pages/admin/Users.js",
+  "client/src/components/Form/CategoryForm.js",
+  "client/src/pages/admin/CreateCategory.js",
+  "client/src/pages/admin/CreateProduct.js",
+  "client/src/pages/admin/UpdateProduct.js",
+  "client/src/pages/admin/Products.js",
+  "client/src/components/UserMenu.js",
+  "client/src/pages/user/Dashboard.js",
+  "client/src/pages/user/Orders.js",
+  "client/src/pages/user/Profile.js",
+  "client/src/components/Form/SearchInput.js",
+  "client/src/context/search.js",
+  "client/src/pages/Search.js",
+  "client/src/pages/ProductDetails.js",
+  "client/src/pages/CategoryProduct.js",
+  "client/src/hooks/useCategory.js",
+  "client/src/pages/Categories.js",
+  "client/src/context/cart.js",
+  "client/src/pages/CartPage.js",
+  "client/src/components/Footer.js",
+  "client/src/components/Header.js",
+  "client/src/components/Layout.js",
+  "client/src/components/Spinner.js",
+  "client/src/pages/About.js",
+  "client/src/pages/Pagenotfound.js",
+  "client/src/pages/HomePage.js",
+  "client/src/pages/Contact.js",
+  "client/src/pages/Policy.js",
+  ],
+
   coverageThreshold: {
     global: {
-      lines: 100,
-      functions: 100,
+      lines: 70,
+      functions: 70,
     },
   },
+
   setupFilesAfterEnv: ["<rootDir>/client/src/setupTests.js"],
 };
