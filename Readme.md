@@ -144,3 +144,219 @@ To begin unit testing with Jest in your project, follow these steps:
      ```bash
      npm run test
      ```
+
+## 6. SonarQube Report Generation
+
+Use this workflow to generate a code-quality report with test coverage:
+
+1. **Start SonarQube locally**
+
+   If you have Docker installed:
+
+   ```bash
+   docker run -d --name sonarqube -p 9000:9000 sonarqube:lts-community
+   ```
+
+   Then open `http://localhost:9000`, complete first-time setup, and create a token.
+
+2. **Export your Sonar token**
+
+   ```bash
+   export SONAR_TOKEN=<your_token_here>
+   ```
+
+3. **Generate coverage + run Sonar scan**
+
+   ```bash
+   npm run sonar:report
+   ```
+
+   This command will:
+   - run Jest coverage using both backend and frontend Jest projects
+   - output coverage to `coverage/lcov.info`
+   - submit analysis to SonarQube using `sonar-project.properties`
+
+4. **View report**
+
+   Open your project in SonarQube dashboard at `http://localhost:9000`.
+
+## CL Integration
+ [LINK](https://github.com/cs4218/cs4218-2520-ecom-project-cs4218-2520-team16/actions/runs/21854703681/job/63068917772)
+
+## Work Allocation
+Xiao Ao:
+- Protected Routes
+- Registration
+- Login
+- Admin Dashboards
+
+Roger Yao:
+- Admin Actions
+- Admin View Orders
+- Admin View Products
+- General (1st One)
+
+Edwin (Wen Han Tang):
+- Order
+- Profile
+- Admin View Users
+- Search
+
+Chotaliya Aum Yogeshbhai:
+- Contact
+- Policy
+- General (2nd One)
+- Home
+
+Wang Zihan:
+- Product
+- Cart
+- Category
+- Payment
+
+# MS2 Work Allocation
+
+## Xiao Ao (A0233705L)
+
+**Integration Tests (Top-Down Approach)**
+- `client/src/integration/ProductBrowsing.integration.test.js` — 20 test cases covering product listing, filtering by category/price, product details page, and category navigation
+- `client/src/integration/CartManagement.integration.test.js` — 13 test cases covering add to cart from homepage, cart page display, item removal, cart persistence in localStorage, and cart cleared after payment
+
+**UI Tests (Playwright — Black-Box Approach)**
+- `playwright.config.js` — Playwright configuration (Chromium, baseURL localhost:3000)
+- `tests/ui/search.spec.js` — User journey: search for a product and view its details
+- `tests/ui/userProfile.spec.js` — User journey: login, update profile, and view orders
+
+**Bug Fixes**
+- `client/src/pages/Search.js` — "More Details" button had no `onClick` handler; added `useNavigate` to enable navigation to product details page (discovered via Playwright UI test)
+- `client/src/pages/Search.js` — "ADD TO CART" button had no `onClick` handler; added `useCart` and `toast` to enable adding items to cart from search results
+- `client/src/pages/ProductDetails.js` — Main product "ADD TO CART" button had no `onClick` handler; added `useCart` and `toast` to enable adding the product to cart
+- `client/src/pages/ProductDetails.js` — Similar products "ADD TO CART" button was commented out; uncommented and wired up with cart handler
+
+**Unit Test Updates (due to bug fixes)**
+- `client/src/pages/Search.test.js` — Added mocks for `useCart` and `react-hot-toast` to reflect the bug fix in `Search.js` that introduced these dependencies
+- `client/src/pages/ProductDetails.test.js` — Added mocks for `useCart` and `react-hot-toast` to reflect the bug fix in `ProductDetails.js` that introduced these dependencies
+
+## Wen Han Tang (AA0340008W)
+
+
+**1. Playwright UI Coverage Expansion**
+
+Added new test suites:
+- `tests/ui/smoke.spec.js`
+- `tests/ui/navigation.spec.js`
+- `tests/ui/auth.spec.js`
+- `tests/ui/product-discovery.spec.js`
+- `tests/ui/cart.spec.js`
+- `tests/ui/admin.spec.js`
+- `tests/ui/error-handling.spec.js`
+
+Updated existing suites:
+- `tests/ui/search.spec.js` (stabilized with mocked search API responses and more reliable interactions)
+- `tests/ui/userProfile.spec.js` (uses env-driven credentials and skips safely if not configured)
+
+High-level scenarios now covered include:
+- smoke checks and routing
+- authentication and logout flows
+- product search, filtering, details, and category journeys
+- cart behavior (add/remove/persist/checkout prompts)
+- profile and order views
+- admin dashboard actions (category/product/user/order flows)
+- API/network failure resilience and 404 handling
+
+**2. CI and Tooling Updates**
+
+Pipeline changes in `.github/workflows/main.yml`:
+- Node version updated to 20
+- Playwright browsers installed in CI
+- Playwright UI tests added to CI run
+- Playwright report uploaded as build artifact
+
+NPM script updates in `package.json`:
+- `test` now runs backend + frontend + UI tests
+- added `test:ui`, `test:ui:ci`, `test:ui:headed`, `test:ui:debug`, and `test:ui:report`
+
+Playwright config updates in `playwright.config.js`:
+- CI-aware retry behavior and reporters
+- integrated `webServer` startup (`npm run dev`) for more deterministic test execution
+
+**3. Frontend Bug Fixes from UI Testing**
+
+`client/src/components/Form/SearchInput.js`:
+- search now navigates to results reliably even when API calls fail
+- fallback empty-results state applied on API failure
+
+`client/src/components/Spinner.js`:
+- redirect state normalized to `{ from: location.pathname }` for more predictable protected-route handling
+
+**4. Documentation Update**
+
+`UITestIdeas.md` was written to be a checklist of implemented Playwright tests
+
+`IntegrationTestIdeas.md` was written to be a checklist of implemented integration tests
+
+**5. Integration Testing and Reliability Fixes**
+
+**Bugs fixed**
+
+`jest.backend.config.js` and `package.json`:
+- Fixed unreliable backend test execution mode where experimental VM modules caused runtime errors (for example, `require is not defined`)
+- Added backend Jest transform configuration in `jest.backend.config.js`
+- Switched npm test scripts to stable Jest CLI commands in `package.json`
+
+`client/src/components/Layout/Header.js`:
+- Fixed missing React key in the Header category dropdown list
+- Added `key={c._id || c.slug}` to category items to remove warnings and improve list reconciliation stability
+
+`client/src/hooks/useCategory.js` and `client/src/_site/hooks/useCategory.js`:
+- Hardened category hook response handling so malformed or undefined responses do not create noisy runtime/test logs
+- Applied the same defensive handling to both source and generated site hooks
+
+**Integration tests written**
+
+Backend integration suite:
+- File: `integration/backend/api.integration.test.js`
+- Approach: Jest + in-memory Express app + native `fetch`
+- Scenarios covered:
+   - register validation for missing name
+   - login validation for missing credentials
+   - forgot-password validation for missing email
+
+Frontend integration suite:
+- File: `client/src/integration/HeaderSearchAuth.integration.test.js`
+- Approach: Jest + React Testing Library with context providers and router
+- Scenarios covered:
+   - auth/cart restoration from `localStorage` and logout behavior
+   - search flow from Header input to API call, route navigation, and result rendering from search context
+
+## Roger Yuzhe Yao (A0340029N)
+
+**Integration Tests Written (Top-Down Approach)** 
+Backend integration suite:
+- File: `client/src/integration/CreateProduct.integration.test.js`
+- 17 total tests
+- Scenarios Covered:
+   - Form setup and rendering 
+   - File upload and preview
+   - Form input and validation.
+
+- File: `client/src/integration/UpdateProduct.integration.test.js`
+- 33 total tests
+- Scenarios covered:
+   - Form setup and Loading
+   - Form pre-population with existing data
+   - photo update functionality
+
+- File: `client/src/integration/Products.test.js`
+- 21 total tests
+- Scenarios covered:
+   - Basic Rendering
+   - Handle multiple products
+   - Display product image with correct endpoint
+
+**Bug Fixes**
+- Added await to both `axios.post()` in `CreateProduct.js` and `axios.put()` in `UpdateProduct.js`
+- Fixed the inverted success/error logic in both components
+
+**Unit Test Updates**
+- `AdminActions.test.js` - Updated mock responses to include `message` field, changed `mockReturnValue` to `mockResolvedValue` for async operations
