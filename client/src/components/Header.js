@@ -1,3 +1,4 @@
+// Chen Peiran, A0257826R
 import React from "react";
 import { NavLink, Link } from "react-router-dom";
 import { useAuth } from "../context/auth";
@@ -61,10 +62,11 @@ const Header = () => {
                     </Link>
                   </li>
                   {categories?.map((c) => (
-                    <li>
+                    <li key={c._id || c.slug}>
                       <Link
                         className="dropdown-item"
                         to={`/category/${c.slug}`}
+                        data-testid={`header-category-link-${c.slug}`}
                       >
                         {c.name}
                       </Link>
@@ -89,9 +91,8 @@ const Header = () => {
               ) : (
                 <>
                   <li className="nav-item dropdown">
-                    <NavLink
+                    <NavLink to="#"
                       className="nav-link dropdown-toggle"
-                      href="#"
                       role="button"
                       data-bs-toggle="dropdown"
                       style={{ border: "none" }}
@@ -101,9 +102,8 @@ const Header = () => {
                     <ul className="dropdown-menu">
                       <li>
                         <NavLink
-                          to={`/dashboard/${
-                            auth?.user?.role === 1 ? "admin" : "user"
-                          }`}
+                          to={`/dashboard/${auth?.user?.role === 1 ? "admin" : "user"
+                            }`}
                           className="dropdown-item"
                         >
                           Dashboard

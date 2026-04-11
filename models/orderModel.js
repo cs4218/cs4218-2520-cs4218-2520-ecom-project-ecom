@@ -12,6 +12,8 @@ const orderSchema = new mongoose.Schema(
     buyer: {
       type: mongoose.ObjectId,
       ref: "users",
+      // Seah Yi Xun Ryo, A0252602R, add index to buyer field to improve query performance
+      index: true,
     },
     status: {
       type: String,
@@ -19,7 +21,7 @@ const orderSchema = new mongoose.Schema(
       enum: ["Not Process", "Processing", "Shipped", "deliverd", "cancel"],
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export default mongoose.model("Order", orderSchema);

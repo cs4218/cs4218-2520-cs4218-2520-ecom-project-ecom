@@ -1,97 +1,176 @@
-import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react';
-import axios from 'axios';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import '@testing-library/jest-dom/extend-expect';
-import toast from 'react-hot-toast';
-import Register from './Register';
+// Sun Zihan, A0259581R
+import React from "react";
+import { render, fireEvent, waitFor, cleanup } from "@testing-library/react";
+import axios from "axios";
+import { MemoryRouter } from "react-router-dom";
+import "@testing-library/jest-dom/extend-expect";
+import toast from "react-hot-toast";
+import Register from "./Register";
 
-// Mocking axios.post
-jest.mock('axios');
-jest.mock('react-hot-toast');
+jest.mock("axios");
+jest.mock("react-hot-toast");
 
-jest.mock('../../context/auth', () => ({
-    useAuth: jest.fn(() => [null, jest.fn()]) // Mock useAuth hook to return null state and a mock function for setAuth
-  }));
+const mockedNavigate = jest.fn();
+jest.mock("react-router-dom", () => ({
+  ...jest.requireActual("react-router-dom"),
+  useNavigate: () => mockedNavigate,
+}));
 
-  jest.mock('../../context/cart', () => ({
-    useCart: jest.fn(() => [null, jest.fn()]) // Mock useCart hook to return null state and a mock function
-  }));
-    
-jest.mock('../../context/search', () => ({
-    useSearch: jest.fn(() => [{ keyword: '' }, jest.fn()]) // Mock useSearch hook to return null state and a mock function
-  }));  
+jest.mock("./../../components/Layout", () => ({ children, title }) => (
+  <div data-testid="layout" data-title={title}>{children}</div>
+));
 
-  Object.defineProperty(window, 'localStorage', {
-    value: {
-      setItem: jest.fn(),
-      getItem: jest.fn(),
-      removeItem: jest.fn(),
-    },
-    writable: true,
-  });
-
-window.matchMedia = window.matchMedia || function() {
-    return {
-      matches: false,
-      addListener: function() {},
-      removeListener: function() {}
-    };
-  };
-      
-
-describe('Register Component', () => {
+describe("Register Component", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('should register the user successfully', async () => {
-    axios.post.mockResolvedValueOnce({ data: { success: true } });
+  afterEach(cleanup);
 
-    const { getByText, getByPlaceholderText } = render(
-        <MemoryRouter initialEntries={['/register']}>
-          <Routes>
-            <Route path="/register" element={<Register />} />
-          </Routes>
-        </MemoryRouter>
-      );
+  const setup = () => {
+    const utils = render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Register />
+      </MemoryRouter>
+    );
+    const getInputs = () => ({
+      name: utils.getByPlaceholderText(/enter your name/i),
+      email: utils.getByPlaceholderText(/enter your email/i),
+      password: utils.getByPlaceholderText(/enter your password/i),
+      confirm: utils.getByPlaceholderText(/confirm your password/i),
+      phone: utils.getByPlaceholderText(/enter your phone/i),
+      address: utils.getByPlaceholderText(/enter your address/i),
+      answer: utils.getByPlaceholderText(/favorite sport/i),
+      submitBtn: utils.getByRole("button", { name: /register/i }),
+    });
+    return { ...utils, getInputs };
+  };
 
-    fireEvent.change(getByPlaceholderText('Enter Your Name'), { target: { value: 'John Doe' } });
-    fireEvent.change(getByPlaceholderText('Enter Your Email'), { target: { value: 'test@example.com' } });
-    fireEvent.change(getByPlaceholderText('Enter Your Password'), { target: { value: 'password123' } });
-    fireEvent.change(getByPlaceholderText('Enter Your Phone'), { target: { value: '1234567890' } });
-    fireEvent.change(getByPlaceholderText('Enter Your Address'), { target: { value: '123 Street' } });
-    fireEvent.change(getByPlaceholderText('Enter Your DOB'), { target: { value: '2000-01-01' } });
-    fireEvent.change(getByPlaceholderText('What is Your Favorite sports'), { target: { value: 'Football' } });
+  it("should update input values correctly and clear specific errors on change", () => {
+    const { getInputs, getByText, queryByText } = setup();
+    const inputs = getInputs();
 
-    fireEvent.click(getByText('REGISTER'));
+    fireEvent.click(inputs.submitBtn);
+    expect(getByText(/name is required/i)).toBeInTheDocument();
 
-    await waitFor(() => expect(axios.post).toHaveBeenCalled());
-    expect(toast.success).toHaveBeenCalledWith('Register Successfully, please login');
+    fireEvent.change(inputs.name, { target: { name: "name", value: "John" } });
+
+    expect(inputs.name.value).toBe("John");
+    expect(queryByText(/name is required/i)).not.toBeInTheDocument();
   });
 
-  it('should display error message on failed registration', async () => {
-    axios.post.mockRejectedValueOnce({ message: 'User already exists' });
+  it("should show inline validation for all syntax and format rules", async () => {
+    const { getInputs, findByText } = setup();
+    const inputs = getInputs();
 
-    const { getByText, getByPlaceholderText } = render(
-        <MemoryRouter initialEntries={['/register']}>
-          <Routes>
-            <Route path="/register" element={<Register />} />
-          </Routes>
-        </MemoryRouter>
-      );
+    fireEvent.change(inputs.email, { target: { name: "email", value: "invalid" } });
+    fireEvent.click(inputs.submitBtn);
+    expect(await findByText(/please enter a valid email address/i)).toBeInTheDocument();
+    fireEvent.change(inputs.email, { target: { name: "email", value: "john@test.com" } });
 
-    fireEvent.change(getByPlaceholderText('Enter Your Name'), { target: { value: 'John Doe' } });
-    fireEvent.change(getByPlaceholderText('Enter Your Email'), { target: { value: 'test@example.com' } });
-    fireEvent.change(getByPlaceholderText('Enter Your Password'), { target: { value: 'password123' } });
-    fireEvent.change(getByPlaceholderText('Enter Your Phone'), { target: { value: '1234567890' } });
-    fireEvent.change(getByPlaceholderText('Enter Your Address'), { target: { value: '123 Street' } });
-    fireEvent.change(getByPlaceholderText('Enter Your DOB'), { target: { value: '2000-01-01' } });
-    fireEvent.change(getByPlaceholderText('What is Your Favorite sports'), { target: { value: 'Football' } });
+    fireEvent.change(inputs.password, { target: { name: "password", value: "123" } });
+    fireEvent.click(inputs.submitBtn);
+    expect(await findByText(/password must be 6-64 characters/i)).toBeInTheDocument();
+    
+    fireEvent.change(inputs.password, { target: { name: "password", value: "password123" } });
+    fireEvent.change(inputs.confirm, { target: { name: "confirmPassword", value: "mismatch" } });
+    fireEvent.click(inputs.submitBtn);
+    expect(await findByText(/passwords do not match/i)).toBeInTheDocument();
 
-    fireEvent.click(getByText('REGISTER'));
+    fireEvent.change(inputs.phone, { target: { name: "phone", value: "abc" } });
+    fireEvent.click(inputs.submitBtn);
+    expect(await findByText(/phone number must contain only digits/i)).toBeInTheDocument();
 
-    await waitFor(() => expect(axios.post).toHaveBeenCalled());
-    expect(toast.error).toHaveBeenCalledWith('Something went wrong');
+    fireEvent.change(inputs.phone, { target: { name: "phone", value: "12345" } });
+    fireEvent.click(inputs.submitBtn);
+    expect(await findByText(/phone number must be 8 digits long/i)).toBeInTheDocument();
+
+    fireEvent.change(inputs.address, { target: { name: "address", value: "a".repeat(101) } });
+    fireEvent.click(inputs.submitBtn);
+    expect(await findByText(/address too long/i)).toBeInTheDocument();
+
+    fireEvent.change(inputs.answer, { target: { name: "answer", value: "a".repeat(51) } });
+    fireEvent.click(inputs.submitBtn);
+    expect(await findByText(/answer too long/i)).toBeInTheDocument();
+  });
+
+  it("should successfully register and reset form state when response message is present", async () => {
+    axios.post.mockResolvedValueOnce({
+      data: { success: true, message: "John's account created" },
+    });
+
+    const { getInputs } = setup();
+    const inputs = getInputs();
+
+    fireEvent.change(inputs.name, { target: { name: "name", value: "John" } });
+    fireEvent.change(inputs.email, { target: { name: "email", value: "john@test.com" } });
+    fireEvent.change(inputs.password, { target: { name: "password", value: "password123" } });
+    fireEvent.change(inputs.confirm, { target: { name: "confirmPassword", value: "password123" } });
+    fireEvent.change(inputs.phone, { target: { name: "phone", value: "98765432" } });
+    fireEvent.change(inputs.address, { target: { name: "address", value: "123 Street" } });
+    fireEvent.change(inputs.answer, { target: { name: "answer", value: "Soccer" } });
+
+    fireEvent.click(inputs.submitBtn);
+
+    await waitFor(() => {
+      expect(inputs.name.value).toBe("");
+      expect(toast.success).toHaveBeenCalledWith("John's account created");
+      expect(mockedNavigate).toHaveBeenCalledWith("/login");
+    });
+  });
+
+  it("should successfully register with fallback success message when response message is missing", async () => {
+    axios.post.mockResolvedValueOnce({
+      data: { success: true },
+    });
+
+    const { getInputs } = setup();
+    const inputs = getInputs();
+
+    fireEvent.change(inputs.name, { target: { name: "name", value: "John" } });
+    fireEvent.change(inputs.email, { target: { name: "email", value: "john@test.com" } });
+    fireEvent.change(inputs.password, { target: { name: "password", value: "password123" } });
+    fireEvent.change(inputs.confirm, { target: { name: "confirmPassword", value: "password123" } });
+    fireEvent.change(inputs.phone, { target: { name: "phone", value: "98765432" } });
+    fireEvent.change(inputs.address, { target: { name: "address", value: "123 Street" } });
+    fireEvent.change(inputs.answer, { target: { name: "answer", value: "Soccer" } });
+
+    fireEvent.click(inputs.submitBtn);
+
+    await waitFor(() => {
+      expect(inputs.name.value).toBe("");
+      expect(toast.success).toHaveBeenCalledWith("Registration successful, please login");
+      expect(mockedNavigate).toHaveBeenCalledWith("/login");
+    });
+  });
+
+  it("should handle server-side errors and network rejections", async () => {
+    axios.post.mockResolvedValueOnce({
+      data: { success: false, message: "Email already exists" },
+    });
+    const { getInputs } = setup();
+    const inputs = getInputs();
+
+    fireEvent.change(inputs.name, { target: { name: "name", value: "John" } });
+    fireEvent.change(inputs.email, { target: { name: "email", value: "john@test.com" } });
+    fireEvent.change(inputs.password, { target: { name: "password", value: "pass123" } });
+    fireEvent.change(inputs.confirm, { target: { name: "confirmPassword", value: "pass123" } });
+    fireEvent.change(inputs.phone, { target: { name: "phone", value: "12345678" } });
+    fireEvent.change(inputs.address, { target: { name: "address", value: "SG" } });
+    fireEvent.change(inputs.answer, { target: { name: "answer", value: "S" } });
+
+    fireEvent.click(inputs.submitBtn);
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Email already exists"));
+
+    axios.post.mockRejectedValueOnce(new Error());
+    fireEvent.click(inputs.submitBtn);
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Something went wrong"));
+  });
+
+  it("should verify correct accessibility attributes and initial focus", () => {
+    const { getInputs } = setup();
+    const inputs = getInputs();
+    expect(inputs.name).toHaveFocus();
+    expect(inputs.password).toHaveAttribute("type", "password");
   });
 });

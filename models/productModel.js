@@ -1,3 +1,4 @@
+//Chen Zhiruo A0256855N
 import mongoose from "mongoose";
 
 const productSchema = new mongoose.Schema(
@@ -28,14 +29,21 @@ const productSchema = new mongoose.Schema(
       required: true,
     },
     photo: {
-      data: Buffer,
-      contentType: String,
+        data: {
+            type: Buffer,
+            required: true,
+        },
+        contentType: {
+            type: String,
+            required: true,
+        },
     },
     shipping: {
       type: Boolean,
+      required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export default mongoose.model("Products", productSchema);

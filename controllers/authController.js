@@ -1,100 +1,99 @@
 import userModel from "../models/userModel.js";
 import orderModel from "../models/orderModel.js";
-
 import { comparePassword, hashPassword } from "./../helpers/authHelper.js";
 import JWT from "jsonwebtoken";
+import xss from "xss";
 
+const isString = (val) => typeof val === "string";
+const nameRegex = /^[a-zA-Z0-9 ]+$/;
+const phoneRegex = /^\d{8}$/;
+const emailRegex = /^(?![._-])(?!.*[._-]{2})[a-zA-Z0-9._-]+(?<![._-])@(?![.-])(?:[a-zA-Z0-9-]{1,63}\.)+[a-zA-Z]{2,63}$/;
+
+// Sun Zihan, A0259581R
 export const registerController = async (req, res) => {
   try {
     const { name, email, password, phone, address, answer } = req.body;
-    //validations
-    if (!name) {
-      return res.send({ error: "Name is Required" });
+
+    if (!name || !email || !password || !phone || !address || !answer) {
+      return res.status(400).send({ success: false, message: "Missing required registration details" });
     }
-    if (!email) {
-      return res.send({ message: "Email is Required" });
+
+    if (![name, email, password, phone, address, answer].every(isString)) {
+      return res.status(400).send({ success: false, message: "Invalid input format" });
     }
-    if (!password) {
-      return res.send({ message: "Password is Required" });
+
+    if (!nameRegex.test(name) || name.length > 50) {
+      return res.status(400).send({ success: false, message: "Invalid name format or length" });
     }
-    if (!phone) {
-      return res.send({ message: "Phone no is Required" });
+    if (!emailRegex.test(email) || email.length > 320) {
+      return res.status(400).send({ success: false, message: "Invalid email format or length" });
     }
-    if (!address) {
-      return res.send({ message: "Address is Required" });
+    if (password.length < 6 || password.length > 64) {
+      return res.status(400).send({ success: false, message: "Password must be 6-64 characters" });
     }
-    if (!answer) {
-      return res.send({ message: "Answer is Required" });
+    if (!phoneRegex.test(phone)) {
+      return res.status(400).send({ success: false, message: "Phone must be exactly 8 digits" });
     }
-    //check user
-    const exisitingUser = await userModel.findOne({ email });
-    //exisiting user
-    if (exisitingUser) {
-      return res.status(200).send({
-        success: false,
-        message: "Already Register please login",
-      });
+
+    const existingUser = await userModel.findOne({ email });
+    if (existingUser) {
+      return res.status(409).send({ success: false, message: "Email already registered, please login" });
     }
-    //register user
+
     const hashedPassword = await hashPassword(password);
-    //save
+
     const user = await new userModel({
-      name,
-      email,
-      phone,
-      address,
+      name: xss(name),
+      email: email.toLowerCase(),
+      phone: phone,
+      address: xss(address),
       password: hashedPassword,
-      answer,
+      answer: xss(answer),
     }).save();
 
-    res.status(201).send({
+    return res.status(201).send({
       success: true,
-      message: "User Register Successfully",
-      user,
+      message: "Registration successful, please login",
+      user: { _id: user._id, name: user.name, email: user.email },
     });
   } catch (error) {
-    console.log(error);
-    res.status(500).send({
-      success: false,
-      message: "Errro in Registeration",
-      error,
-    });
+    console.error(`Register Error: ${error.message}`);
+    
+    if (error.name === "ValidationError") {
+      return res.status(400).send({ success: false, message: error.message });
+    }
+    
+    return res.status(500).send({ success: false, message: "Internal server error during registration" });
   }
 };
 
-//POST LOGIN
 export const loginController = async (req, res) => {
   try {
     const { email, password } = req.body;
-    //validation
+
     if (!email || !password) {
-      return res.status(404).send({
-        success: false,
-        message: "Invalid email or password",
-      });
+      return res.status(400).send({ success: false, message: "Email and password are required" });
     }
-    //check user
+
+    if (!isString(email) || !isString(password)) {
+      return res.status(400).send({ success: false, message: "Invalid email or password format" });
+    }
+
     const user = await userModel.findOne({ email });
     if (!user) {
-      return res.status(404).send({
-        success: false,
-        message: "Email is not registerd",
-      });
+      return res.status(401).send({ success: false, message: "Invalid email or password" });
     }
+
     const match = await comparePassword(password, user.password);
     if (!match) {
-      return res.status(200).send({
-        success: false,
-        message: "Invalid Password",
-      });
+      return res.status(401).send({ success: false, message: "Invalid email or password" });
     }
-    //token
-    const token = await JWT.sign({ _id: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "7d",
-    });
-    res.status(200).send({
+
+    const token = await JWT.sign({ _id: user._id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+
+    return res.status(200).send({
       success: true,
-      message: "login successfully",
+      message: "Login successful",
       user: {
         _id: user._id,
         name: user.name,
@@ -106,95 +105,130 @@ export const loginController = async (req, res) => {
       token,
     });
   } catch (error) {
-    console.log(error);
-    res.status(500).send({
-      success: false,
-      message: "Error in login",
-      error,
-    });
+    console.error(`Login Error: ${error.message}`);
+    return res.status(500).send({ success: false, message: "Internal server error during login" });
   }
 };
 
-//forgotPasswordController
-
+// Sun Zihan, A0259581R
 export const forgotPasswordController = async (req, res) => {
   try {
     const { email, answer, newPassword } = req.body;
-    if (!email) {
-      res.status(400).send({ message: "Emai is required" });
+
+    if (!email || !answer || !newPassword) {
+      return res.status(400).send({ success: false, message: "Missing required fields for password reset" });
     }
-    if (!answer) {
-      res.status(400).send({ message: "answer is required" });
+
+    if (!isString(email) || !isString(answer) || !isString(newPassword)) {
+      return res.status(400).send({ success: false, message: "Invalid field format" });
     }
-    if (!newPassword) {
-      res.status(400).send({ message: "New Password is required" });
-    }
-    //check
+
     const user = await userModel.findOne({ email, answer });
-    //validation
     if (!user) {
-      return res.status(404).send({
-        success: false,
-        message: "Wrong Email Or Answer",
-      });
+      return res.status(404).send({ success: false, message: "Incorrect email or security answer" });
     }
+
     const hashed = await hashPassword(newPassword);
     await userModel.findByIdAndUpdate(user._id, { password: hashed });
-    res.status(200).send({
+
+    return res.status(200).send({
       success: true,
-      message: "Password Reset Successfully",
+      message: "Password has been reset successfully",
     });
   } catch (error) {
-    console.log(error);
-    res.status(500).send({
-      success: false,
-      message: "Something went wrong",
-      error,
-    });
+    console.error(`Forgot Password Error: ${error.message}`);
+    return res.status(500).send({ success: false, message: "Internal server error during password reset" });
   }
 };
 
-//test controller
+// Sun Zihan, A0259581R
 export const testController = (req, res) => {
   try {
-    res.send("Protected Routes");
+    return res.status(200).send({
+      success: true,
+      message: "Protected route accessed",
+    });
   } catch (error) {
-    console.log(error);
-    res.send({ error });
+    console.error(`Test Error: ${error.message}`);
+    if (!res.headersSent) {
+      return res.status(500).send({ success: false, message: "Server error" });
+    }
   }
 };
 
-//update prfole
+//update profile
 export const updateProfileController = async (req, res) => {
   try {
-    const { name, email, password, address, phone } = req.body;
+    const { name, password, address, phone } = req.body;
+
     const user = await userModel.findById(req.user._id);
-    //password
-    if (password && password.length < 6) {
-      return res.json({ error: "Passsword is required and 6 character long" });
+    if (!user) {
+      return res.status(404).send({ success: false, message: "User not found" });
     }
-    const hashedPassword = password ? await hashPassword(password) : undefined;
+    
+    if (password !== undefined && password !== null && password !== "") {
+      if (password.length < 6 || password.length > 64) {
+        return res.status(400).send({ 
+            success: false, 
+            message: "Password must be 6-64 characters" 
+        });
+      }
+    }
+
+    if (name !== undefined && name !== null && name !== "") {
+      if (name.length > 50 || !nameRegex.test(name)) {
+        return res.status(400).send({ success: false, message: "Invalid name format or length" });
+      }
+    }
+
+    if (phone !== undefined && phone !== null) {
+      if (!phoneRegex.test(phone)) {
+        return res.status(400).send({ success: false, message: "Phone must be exactly 8 digits" });
+      }
+    }
+
+    if (address !== undefined && address !== null) {
+      if (address.length > 100 || address.trim() === "") {
+        return res.status(400).send({ success: false, message: "Invalid address format" });
+      }
+    }
+
+    const updateData = {};
+    if (name) updateData.name = xss(name);
+    if (phone) updateData.phone = phone;
+    if (address) updateData.address = xss(address);
+    if (password && password.trim() !== "") {
+      updateData.password = await hashPassword(password);
+    }
+
     const updatedUser = await userModel.findByIdAndUpdate(
       req.user._id,
-      {
-        name: name || user.name,
-        password: hashedPassword || user.password,
-        phone: phone || user.phone,
-        address: address || user.address,
-      },
-      { new: true }
+      updateData, 
+      { new: true, runValidators: true }
     );
-    res.status(200).send({
+
+    return res.status(200).send({
       success: true,
-      message: "Profile Updated SUccessfully",
-      updatedUser,
+      message: "Profile updated successfully",
+      updatedUser: {
+        _id: updatedUser._id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        phone: updatedUser.phone,
+        address: updatedUser.address,
+        role: updatedUser.role,
+      },
     });
   } catch (error) {
-    console.log(error);
-    res.status(400).send({
+    console.error(`Profile Update Error: ${error.message}`);
+    
+    if (error.name === "ValidationError") {
+      return res.status(400).send({ success: false, message: error.message });
+    }
+    
+    return res.status(500).send({
       success: false,
-      message: "Error WHile Update profile",
-      error,
+      message: "Internal server error during profile update",
     });
   }
 };
@@ -211,7 +245,7 @@ export const getOrdersController = async (req, res) => {
     console.log(error);
     res.status(500).send({
       success: false,
-      message: "Error WHile Geting Orders",
+      message: "Error while getting orders",
       error,
     });
   }
@@ -223,13 +257,13 @@ export const getAllOrdersController = async (req, res) => {
       .find({})
       .populate("products", "-photo")
       .populate("buyer", "name")
-      .sort({ createdAt: "-1" });
+      .sort({ createdAt: -1 });
     res.json(orders);
   } catch (error) {
     console.log(error);
     res.status(500).send({
       success: false,
-      message: "Error WHile Geting Orders",
+      message: "Error while getting orders",
       error,
     });
   }
@@ -240,17 +274,13 @@ export const orderStatusController = async (req, res) => {
   try {
     const { orderId } = req.params;
     const { status } = req.body;
-    const orders = await orderModel.findByIdAndUpdate(
-      orderId,
-      { status },
-      { new: true }
-    );
+    const orders = await orderModel.findByIdAndUpdate(orderId, { status }, { new: true });
     res.json(orders);
   } catch (error) {
     console.log(error);
     res.status(500).send({
       success: false,
-      message: "Error While Updateing Order",
+      message: "Error while updating orders",
       error,
     });
   }
